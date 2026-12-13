@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunnix</title>
+<meta name="description" id="metaDesc" content="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap">
+<style>
+  :root {
+    --ink: #10223A;
+    --paper: #F7FAFC;
+    --sun: #FFB800;
+    --muted: #4A5E78;
+    --line: #D5DFEA;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif;
+  }
+  /* 언어별 글꼴: 기본은 프리텐다드, 프리텐다드에 없는 문자는 각 언어에 맞는 시스템 글꼴 사용 */
+  html:lang(ja)    { --font: "Pretendard Variable", Pretendard, "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+  html:lang(zh-CN) { --font: "Pretendard Variable", Pretendard, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+  html:lang(zh-TW) { --font: "Pretendard Variable", Pretendard, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+  html:lang(ar)    { --font: "Pretendard Variable", Pretendard, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+  html:lang(th)    { --font: "Pretendard Variable", Pretendard, "Leelawadee UI", "Noto Sans Thai", Tahoma, "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+  html:lang(hi)    { --font: "Pretendard Variable", Pretendard, "Nirmala UI", "Noto Sans Devanagari", Mangal, "Noto Sans Thai", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.65;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  html:lang(ko) body { word-break: keep-all; }   /* 한국어·조선어만 어절 단위 줄바꿈 */
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+  /* ---------- Hero: 컴퓨터 시간에 따라 움직이는 해 ---------- */
+  .sky {
+    position: relative;
+    height: clamp(360px, 56vh, 560px);
+    overflow: hidden;
+    background: #8CC4F0;
+    direction: ltr;
+  }
+  .sun {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 0 90px 24px rgba(255, 184, 0, .45);
+    transform: translateX(-50%);
+  }
+
+  /* 언어 선택 (오른쪽 위) */
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 2;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 14px;
+    background: rgba(16, 34, 58, .78);
+    color: #fff;
+    border-radius: 999px;
+  }
+  .lang svg { width: 18px; height: 18px; flex: none; }
+  .lang select {
+    font: inherit; font-size: 14px; font-weight: 600; color: #fff;
+    background: transparent; border: 0; padding: 4px 6px; cursor: pointer; max-width: 46vw;
+  }
+  .lang select option { color: var(--ink); background: #fff; }
+
+  .ground { background: var(--ink); color: #fff; padding: clamp(32px, 6vw, 72px) clamp(20px, 6vw, 80px) clamp(40px, 7vw, 88px); }
+  .ground .wrap { max-width: 1100px; margin: 0 auto; }
+  .ground h1 {
+    margin: 0;
+    font-size: clamp(64px, 14vw, 168px);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -0.045em;
+  }
+  .ground p { margin: 20px 0 0; font-size: clamp(18px, 2.4vw, 26px); font-weight: 500; max-width: 28em; color: #D5E2F2; }
+  .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; font: inherit; font-weight: 700; font-size: 17px;
+    padding: 14px 26px; border-radius: 10px; text-decoration: none; cursor: pointer; border: 2px solid transparent;
+  }
+  .btn-sun { background: var(--sun); color: var(--ink); }
+  .btn-sun:hover { background: #FFC933; }
+  .btn-line { border-color: rgba(255,255,255,.55); color: #fff; }
+  .btn-line:hover { background: rgba(255,255,255,.12); }
+
+  /* ---------- 공통 섹션 ---------- */
+  section.block { padding: clamp(48px, 8vw, 104px) clamp(20px, 6vw, 80px); }
+  .inner { max-width: 1100px; margin: 0 auto; }
+  h2 { margin: 0 0 32px; font-size: clamp(28px, 4.4vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  html:lang(ar) h2, html:lang(hi) h2, html:lang(th) h2, html:lang(ja) h2, html:lang(zh-CN) h2, html:lang(zh-TW) h2 { letter-spacing: 0; }
+
+  /* 기능 */
+  .features { margin: 0; }
+  .features .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 40px;
+    padding: 24px 0; border-top: 1px solid var(--line);
+  }
+  .features .row:last-child { border-bottom: 1px solid var(--line); }
+  .features dt { font-size: 22px; font-weight: 700; }
+  .features dd { margin: 0; color: var(--muted); font-size: 18px; max-width: 34em; }
+
+  /* 다운로드 */
+  #download { background: #fff; border-top: 1px solid var(--line); }
+  label.field { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+  input[type=text] {
+    font: inherit; font-weight: 500; color: var(--ink);
+    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%;
+  }
+  .urlrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .urlrow input { flex: 1 1 320px; font-size: 15px; text-align: left; }
+  .btn-ink { background: var(--ink); color: #fff; padding: 12px 22px; font-size: 16px; }
+  .btn-ink:hover { background: #1c3556; }
+  .dl-actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .dl-actions .sub { color: var(--muted); font-size: 15px; }
+  .dl-actions .sub a { text-underline-offset: 3px; }
+  #copyStatus { min-height: 1.5em; margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 56px; font-size: 17px; }
+  th, td { text-align: start; padding: 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:last-child th, tr:last-child td { border-bottom: 1px solid var(--line); }
+  th { width: 34%; font-weight: 700; padding-inline-end: 20px; }
+  td { color: var(--muted); }
+
+  footer { padding: 32px clamp(20px, 6vw, 80px) 48px; color: var(--muted); font-size: 14px; }
+  footer .inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 720px) {
+    .features .row { grid-template-columns: 1fr; }
+    th { width: 40%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sky" id="sky">
+    <div class="sun" id="sun" aria-hidden="true"></div>
+    <div class="lang">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>
+      </svg>
+      <select id="langSel"></select>
+    </div>
+  </div>
+  <div class="ground">
+    <div class="wrap">
+      <h1>Sunnix</h1>
+      <p data-i18n="sub"></p>
+      <div class="actions">
+        <a class="btn btn-sun" href="#download" data-i18n="cta1"></a>
+        <a class="btn btn-line" href="#features" data-i18n="cta2"></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="block" id="features">
+    <div class="inner">
+      <h2 data-i18n="ft"></h2>
+      <dl class="features">
+        <div class="row"><dt data-i18n="f1t"></dt><dd data-i18n="f1d"></dd></div>
+        <div class="row"><dt data-i18n="f2t"></dt><dd data-i18n="f2d"></dd></div>
+        <div class="row"><dt data-i18n="f3t"></dt><dd data-i18n="f3d"></dd></div>
+        <div class="row"><dt data-i18n="f4t"></dt><dd data-i18n="f4d"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" id="download">
+    <div class="inner">
+      <h2 data-i18n="dt"></h2>
+
+      <label class="field" for="dlUrl" data-i18n="ul"></label>
+      <div class="urlrow">
+        <input type="text" id="dlUrl" dir="ltr" readonly>
+        <button type="button" class="btn btn-ink" id="copyBtn" data-i18n="cp"></button>
+      </div>
+      <div id="copyStatus" role="status" aria-live="polite"></div>
+
+      <div class="dl-actions">
+        <a class="btn btn-sun" id="dlBtn" href="#" rel="noopener" data-i18n="db"></a>
+        <span class="sub"><span data-i18n="sz"></span> · <span data-i18n="ig"></span> <a id="shaLink" href="#" rel="noopener" data-i18n="sh"></a></span>
+      </div>
+
+      <table>
+        <tr><th data-i18n="th1"></th><td id="specVer"></td></tr>
+        <tr><th data-i18n="th2"></th><td>amd64</td></tr>
+        <tr><th data-i18n="th3"></th><td>IMG</td></tr>
+        <tr><th data-i18n="th4"></th><td id="specSize"></td></tr>
+        <tr><th data-i18n="th5"></th><td data-i18n="sp" data-html data-cpu="i5-4500" data-ram="4GB"></td></tr>
+        <tr><th data-i18n="th6"></th><td data-i18n="sp" data-html data-cpu="i7-4790" data-ram="8GB"></td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 김하준 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a></span>
+  </div>
+</footer>
+
+<script>
+  /* =========================================================
+     설정: 여기만 고치면 다운로드 주소가 전부 바뀝니다.
+     baseUrl 을 실제 파일이 올라간 주소로 바꿔 주세요.
+     파일 경로 규칙: {baseUrl}/sunnix_1.5.img (archive.org 는 폴더 없이 파일이 바로 놓입니다)
+     ========================================================= */
+  const CONFIG = {
+    baseUrl: "https://archive.org/download/sunnix1.5",
+    version: "1.5",
+    arch: "amd64",
+    format: "img",
+    size: "10GB"
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  /* =========================================================
+     번역 문장 ({v}=버전, {size}=파일 크기, {cpu}/{ram}=사양)
+     새 언어를 넣으려면 아래에 같은 키로 추가하고 LANGS 와
+     COUNTRY_BY_LANG 에도 한 줄씩 넣으면 됩니다.
+     ========================================================= */
+  const I18N = {
+    "en": {
+      t: "Sunnix — The OS that starts with the sun",
+      md: "Sunnix is a fast, lightweight operating system. Download it now.",
+      sub: "A light, solid operating system that is ready the moment the sun comes up.",
+      cta1: "Download Sunnix", cta2: "See features",
+      ft: "Light from the first second",
+      f1t: "Boots in 5 seconds", f1d: "Only the services you need start first, so there is little waiting between power-on and the desktop.",
+      f2t: "One IMG file to install", f2d: "Write a single {size} IMG file to a USB drive and install right away. Nothing else to carry.",
+      f3t: "Signed updates", f3d: "Every update is verified by its signature before it is installed. Tampered files are never applied.",
+      f4t: "Korean-first display", f4d: "Pretendard is the system font, and Korean input and display are supported from the start.",
+      dt: "Get Sunnix", ul: "Download link", cp: "Copy link", cd: "Link copied.",
+      db: "Download Sunnix {v}", sz: "File size {size}", ig: "Verify integrity:", sh: "SHA-256 checksum",
+      th1: "Version", th2: "Architecture", th3: "Image format", th4: "File size", th5: "Minimum", th6: "Recommended",
+      sp: "Intel 4th gen {cpu} or higher<br>{ram} RAM or more<br>UEFI required",
+      lg: "Language"
+    },
+    "ko": {
+      t: "Sunnix — 해가 뜨면 켜지는 OS",
+      md: "Sunnix는 빠르게 켜지고 가볍게 돌아가는 운영체제입니다. 지금 다운로드하세요.",
+      sub: "해가 뜨면 바로 켜지는, 가볍고 단단한 운영체제.",
+      cta1: "Sunnix 다운로드", cta2: "기능 살펴보기",
+      ft: "켜는 순간부터 가볍습니다",
+      f1t: "5초 안에 켜지는 부팅", f1d: "필요한 서비스만 먼저 불러와서, 전원을 누르고 바탕화면이 뜰 때까지 오래 기다리지 않습니다.",
+      f2t: "IMG 파일 하나로 설치", f2d: "{size} IMG 파일 하나를 USB에 써서 바로 설치할 수 있습니다. 따로 챙길 파일이 없어요.",
+      f3t: "서명된 업데이트", f3d: "모든 업데이트는 서명을 확인한 뒤에만 설치됩니다. 변조된 파일은 적용되지 않습니다.",
+      f4t: "한글이 먼저인 화면", f4d: "시스템 글씨체로 프리텐다드를 쓰고, 한글 입력과 표시를 처음부터 기본으로 지원합니다.",
+      dt: "Sunnix 받기", ul: "다운로드 주소", cp: "주소 복사", cd: "주소를 복사했어요.",
+      db: "Sunnix {v} 다운로드", sz: "파일 크기 {size}", ig: "무결성 확인:", sh: "SHA-256 체크섬",
+      th1: "버전", th2: "아키텍처", th3: "이미지 형식", th4: "파일 크기", th5: "최소 사양", th6: "권장 사양",
+      sp: "인텔 4세대 {cpu} 이상<br>램 {ram} 이상<br>UEFI 필수",
+      lg: "언어"
+    },
+    "ko-KP": {
+      t: "Sunnix — 해가 뜨면 켜지는 운영체계",
+      md: "Sunnix는 빨리 켜지고 가볍게 돌아가는 운영체계입니다. 지금 내려받으십시오.",
+      sub: "해가 뜨면 곧바로 켜지는 가볍고 든든한 운영체계.",
+      cta1: "Sunnix 내려받기", cta2: "기능 알아보기",
+      ft: "켜는 순간부터 가볍습니다",
+      f1t: "5초안에 켜지는 기동", f1d: "꼭 필요한 프로그람부터 먼저 불러오므로 전원을 넣은 다음 화면이 나타날 때까지 오래 기다리지 않습니다.",
+      f2t: "IMG파일 하나로 설치", f2d: "{size}짜리 IMG파일 하나를 USB에 기록하면 곧바로 설치할수 있습니다. 따로 준비할 파일이 없습니다.",
+      f3t: "서명된 갱신", f3d: "모든 갱신은 서명을 확인한 다음에만 설치됩니다. 변조된 파일은 적용되지 않습니다.",
+      f4t: "조선글이 먼저인 화면", f4d: "체계글꼴로 프리텐다드를 쓰며 조선글 입력과 표시를 처음부터 기본으로 지원합니다.",
+      dt: "Sunnix 내려받기", ul: "내려받기 주소", cp: "주소 복사", cd: "주소를 복사하였습니다.",
+      db: "Sunnix {v} 내려받기", sz: "파일크기 {size}", ig: "무결성 확인:", sh: "SHA-256 검사합",
+      th1: "판", th2: "구조", th3: "화상 형식", th4: "파일크기", th5: "최소 사양", th6: "권장 사양",
+      sp: "인텔 4세대 {cpu} 이상<br>RAM {ram} 이상<br>UEFI 필수",
+      lg: "언어"
+    },
+    "ja": {
+      t: "Sunnix — 日の出とともに起動するOS",
+      md: "Sunnixは、すばやく起動して軽快に動くOSです。今すぐダウンロード。",
+      sub: "日が昇ればすぐ使える、軽くて堅牢なオペレーティングシステム。",
+      cta1: "Sunnixをダウンロード", cta2: "機能を見る",
+      ft: "起動したその瞬間から軽い",
+      f1t: "5秒で起動", f1d: "必要なサービスだけを先に読み込むので、電源を入れてからデスクトップが表示されるまで長く待ちません。",
+      f2t: "IMGファイル1つでインストール", f2d: "{size}のIMGファイル1つをUSBに書き込めば、そのままインストールできます。ほかに用意するものはありません。",
+      f3t: "署名付きアップデート", f3d: "すべてのアップデートは、署名を確認してからインストールされます。改ざんされたファイルは適用されません。",
+      f4t: "ハングルを第一に考えた画面", f4d: "システムフォントにPretendardを採用し、ハングルの入力と表示を最初から標準でサポートします。",
+      dt: "Sunnixを入手", ul: "ダウンロードURL", cp: "URLをコピー", cd: "URLをコピーしました。",
+      db: "Sunnix {v} をダウンロード", sz: "ファイルサイズ {size}", ig: "整合性の確認:", sh: "SHA-256チェックサム",
+      th1: "バージョン", th2: "アーキテクチャ", th3: "イメージ形式", th4: "ファイルサイズ", th5: "最小要件", th6: "推奨要件",
+      sp: "Intel 第4世代 {cpu} 以上<br>RAM {ram} 以上<br>UEFI 必須",
+      lg: "言語"
+    },
+    "zh-CN": {
+      t: "Sunnix — 日出即启动的操作系统",
+      md: "Sunnix 是一款启动迅速、运行轻巧的操作系统。立即下载。",
+      sub: "日出即用，轻巧而稳固的操作系统。",
+      cta1: "下载 Sunnix", cta2: "查看功能",
+      ft: "从开机的那一刻起就很轻",
+      f1t: "5 秒内启动", f1d: "只优先加载必要的服务，从按下电源到进入桌面，无需长时间等待。",
+      f2t: "一个 IMG 文件即可安装", f2d: "把 {size} 的 IMG 文件写入 U 盘，即可直接安装，无需准备其他文件。",
+      f3t: "签名更新", f3d: "所有更新都会先验证签名再安装，被篡改的文件不会被应用。",
+      f4t: "韩文优先的界面", f4d: "系统字体采用 Pretendard，从一开始就原生支持韩文的输入与显示。",
+      dt: "获取 Sunnix", ul: "下载地址", cp: "复制地址", cd: "已复制地址。",
+      db: "下载 Sunnix {v}", sz: "文件大小 {size}", ig: "完整性校验：", sh: "SHA-256 校验值",
+      th1: "版本", th2: "架构", th3: "镜像格式", th4: "文件大小", th5: "最低配置", th6: "推荐配置",
+      sp: "Intel 第 4 代 {cpu} 或更高<br>内存 {ram} 以上<br>必须支持 UEFI",
+      lg: "语言"
+    },
+    "zh-TW": {
+      t: "Sunnix — 日出即啟動的作業系統",
+      md: "Sunnix 是一款啟動迅速、運行輕巧的作業系統。立即下載。",
+      sub: "日出即用，輕巧而穩固的作業系統。",
+      cta1: "下載 Sunnix", cta2: "查看功能",
+      ft: "從開機的那一刻起就很輕",
+      f1t: "5 秒內啟動", f1d: "只優先載入必要的服務，從按下電源到進入桌面，不必久等。",
+      f2t: "一個 IMG 檔案即可安裝", f2d: "將 {size} 的 IMG 檔案寫入 USB 隨身碟，即可直接安裝，不需準備其他檔案。",
+      f3t: "簽章更新", f3d: "所有更新都會先驗證簽章再安裝，遭竄改的檔案不會被套用。",
+      f4t: "韓文優先的介面", f4d: "系統字型採用 Pretendard，從一開始就原生支援韓文的輸入與顯示。",
+      dt: "取得 Sunnix", ul: "下載網址", cp: "複製網址", cd: "已複製網址。",
+      db: "下載 Sunnix {v}", sz: "檔案大小 {size}", ig: "完整性驗證：", sh: "SHA-256 檢查碼",
+      th1: "版本", th2: "架構", th3: "映像檔格式", th4: "檔案大小", th5: "最低需求", th6: "建議需求",
+      sp: "Intel 第 4 代 {cpu} 以上<br>記憶體 {ram} 以上<br>必須支援 UEFI",
+      lg: "語言"
+    },
+    "es": {
+      t: "Sunnix — El sistema operativo que arranca con el sol",
+      md: "Sunnix es un sistema operativo rápido y ligero. Descárgalo ahora.",
+      sub: "Un sistema operativo ligero y sólido, listo en cuanto sale el sol.",
+      cta1: "Descargar Sunnix", cta2: "Ver funciones",
+      ft: "Ligero desde el primer segundo",
+      f1t: "Arranca en 5 segundos", f1d: "Solo se cargan primero los servicios necesarios, así que apenas esperas entre el encendido y el escritorio.",
+      f2t: "Un solo archivo IMG para instalar", f2d: "Graba un único archivo IMG de {size} en una memoria USB e instala de inmediato. No necesitas nada más.",
+      f3t: "Actualizaciones firmadas", f3d: "Cada actualización se verifica por su firma antes de instalarse. Los archivos alterados nunca se aplican.",
+      f4t: "Pantalla pensada primero para coreano", f4d: "Pretendard es la fuente del sistema, y la escritura y visualización en coreano están disponibles desde el inicio.",
+      dt: "Obtén Sunnix", ul: "Enlace de descarga", cp: "Copiar enlace", cd: "Enlace copiado.",
+      db: "Descargar Sunnix {v}", sz: "Tamaño del archivo: {size}", ig: "Verificar integridad:", sh: "Suma de comprobación SHA-256",
+      th1: "Versión", th2: "Arquitectura", th3: "Formato de imagen", th4: "Tamaño del archivo", th5: "Mínimos", th6: "Recomendados",
+      sp: "Intel de 4.ª generación {cpu} o superior<br>{ram} de RAM o más<br>UEFI obligatorio",
+      lg: "Idioma"
+    },
+    "fr": {
+      t: "Sunnix — Le système qui démarre avec le soleil",
+      md: "Sunnix est un système d'exploitation rapide et léger. Téléchargez-le dès maintenant.",
+      sub: "Un système d'exploitation léger et solide, prêt dès le lever du soleil.",
+      cta1: "Télécharger Sunnix", cta2: "Découvrir les fonctions",
+      ft: "Léger dès la première seconde",
+      f1t: "Démarrage en 5 secondes", f1d: "Seuls les services nécessaires se lancent d'abord : peu d'attente entre l'allumage et le bureau.",
+      f2t: "Un seul fichier IMG pour installer", f2d: "Écrivez un unique fichier IMG de {size} sur une clé USB et installez aussitôt. Rien d'autre à prévoir.",
+      f3t: "Mises à jour signées", f3d: "Chaque mise à jour est vérifiée par sa signature avant l'installation. Un fichier altéré n'est jamais appliqué.",
+      f4t: "Un affichage pensé d'abord pour le coréen", f4d: "Pretendard est la police du système, et la saisie comme l'affichage du coréen sont pris en charge dès le départ.",
+      dt: "Obtenir Sunnix", ul: "Lien de téléchargement", cp: "Copier le lien", cd: "Lien copié.",
+      db: "Télécharger Sunnix {v}", sz: "Taille du fichier : {size}", ig: "Vérifier l'intégrité :", sh: "Somme de contrôle SHA-256",
+      th1: "Version", th2: "Architecture", th3: "Format d'image", th4: "Taille du fichier", th5: "Configuration minimale", th6: "Configuration recommandée",
+      sp: "Intel de 4e génération {cpu} ou supérieur<br>{ram} de RAM ou plus<br>UEFI obligatoire",
+      lg: "Langue"
+    },
+    "de": {
+      t: "Sunnix — Das Betriebssystem, das mit der Sonne startet",
+      md: "Sunnix ist ein schnelles, schlankes Betriebssystem. Jetzt herunterladen.",
+      sub: "Ein leichtes, stabiles Betriebssystem, das bereit ist, sobald die Sonne aufgeht.",
+      cta1: "Sunnix herunterladen", cta2: "Funktionen ansehen",
+      ft: "Leicht ab der ersten Sekunde",
+      f1t: "Start in 5 Sekunden", f1d: "Zuerst werden nur die nötigen Dienste geladen, sodass zwischen Einschalten und Desktop kaum Wartezeit entsteht.",
+      f2t: "Eine einzige IMG-Datei zur Installation", f2d: "Schreibe eine IMG-Datei mit {size} auf einen USB-Stick und installiere sofort. Mehr brauchst du nicht.",
+      f3t: "Signierte Updates", f3d: "Jedes Update wird vor der Installation anhand seiner Signatur geprüft. Manipulierte Dateien werden nie angewendet.",
+      f4t: "Anzeige mit Fokus auf Koreanisch", f4d: "Pretendard ist die Systemschrift, und koreanische Eingabe und Darstellung werden von Anfang an unterstützt.",
+      dt: "Sunnix erhalten", ul: "Download-Link", cp: "Link kopieren", cd: "Link kopiert.",
+      db: "Sunnix {v} herunterladen", sz: "Dateigröße: {size}", ig: "Integrität prüfen:", sh: "SHA-256-Prüfsumme",
+      th1: "Version", th2: "Architektur", th3: "Image-Format", th4: "Dateigröße", th5: "Mindestanforderung", th6: "Empfohlen",
+      sp: "Intel {cpu} (4. Generation) oder besser<br>mindestens {ram} RAM<br>UEFI erforderlich",
+      lg: "Sprache"
+    },
+    "pt": {
+      t: "Sunnix — O sistema que inicia com o sol",
+      md: "O Sunnix é um sistema operacional rápido e leve. Baixe agora.",
+      sub: "Um sistema operacional leve e sólido, pronto assim que o sol nasce.",
+      cta1: "Baixar o Sunnix", cta2: "Ver recursos",
+      ft: "Leve desde o primeiro segundo",
+      f1t: "Inicia em 5 segundos", f1d: "Somente os serviços necessários são carregados primeiro, então você quase não espera entre ligar e ver a área de trabalho.",
+      f2t: "Um único arquivo IMG para instalar", f2d: "Grave um único arquivo IMG de {size} em um pendrive e instale na hora. Não precisa de mais nada.",
+      f3t: "Atualizações assinadas", f3d: "Cada atualização é verificada pela assinatura antes de ser instalada. Arquivos adulterados nunca são aplicados.",
+      f4t: "Tela pensada primeiro para o coreano", f4d: "A Pretendard é a fonte do sistema, e a digitação e a exibição em coreano são compatíveis desde o início.",
+      dt: "Obtenha o Sunnix", ul: "Link de download", cp: "Copiar link", cd: "Link copiado.",
+      db: "Baixar Sunnix {v}", sz: "Tamanho do arquivo: {size}", ig: "Verificar integridade:", sh: "Checksum SHA-256",
+      th1: "Versão", th2: "Arquitetura", th3: "Formato da imagem", th4: "Tamanho do arquivo", th5: "Mínimo", th6: "Recomendado",
+      sp: "Intel de 4ª geração {cpu} ou superior<br>{ram} de RAM ou mais<br>UEFI obrigatório",
+      lg: "Idioma"
+    },
+    "ru": {
+      t: "Sunnix — ОС, которая запускается вместе с солнцем",
+      md: "Sunnix — быстрая и лёгкая операционная система. Скачайте её прямо сейчас.",
+      sub: "Лёгкая и надёжная операционная система, готовая к работе с восходом солнца.",
+      cta1: "Скачать Sunnix", cta2: "Посмотреть функции",
+      ft: "Лёгкая с первой секунды",
+      f1t: "Загрузка за 5 секунд", f1d: "Сначала запускаются только нужные службы, поэтому от включения питания до рабочего стола почти не приходится ждать.",
+      f2t: "Установка из одного IMG-файла", f2d: "Запишите один IMG-файл размером {size} на USB-накопитель и сразу устанавливайте. Больше ничего не нужно.",
+      f3t: "Подписанные обновления", f3d: "Каждое обновление проверяется по подписи перед установкой. Изменённые файлы никогда не применяются.",
+      f4t: "Интерфейс, ориентированный на корейский язык", f4d: "Системный шрифт — Pretendard, а ввод и отображение корейского поддерживаются с самого начала.",
+      dt: "Получить Sunnix", ul: "Ссылка для скачивания", cp: "Копировать ссылку", cd: "Ссылка скопирована.",
+      db: "Скачать Sunnix {v}", sz: "Размер файла: {size}", ig: "Проверка целостности:", sh: "Контрольная сумма SHA-256",
+      th1: "Версия", th2: "Архитектура", th3: "Формат образа", th4: "Размер файла", th5: "Минимальные", th6: "Рекомендуемые",
+      sp: "Intel 4-го поколения {cpu} или выше<br>ОЗУ от {ram}<br>Обязателен UEFI",
+      lg: "Язык"
+    },
+    "it": {
+      t: "Sunnix — Il sistema che parte con il sole",
+      md: "Sunnix è un sistema operativo veloce e leggero. Scaricalo ora.",
+      sub: "Un sistema operativo leggero e solido, pronto non appena sorge il sole.",
+      cta1: "Scarica Sunnix", cta2: "Scopri le funzioni",
+      ft: "Leggero fin dal primo secondo",
+      f1t: "Si avvia in 5 secondi", f1d: "Vengono caricati per primi solo i servizi necessari, così tra accensione e desktop non aspetti a lungo.",
+      f2t: "Un solo file IMG per installare", f2d: "Scrivi un unico file IMG da {size} su una chiavetta USB e installa subito. Non serve altro.",
+      f3t: "Aggiornamenti firmati", f3d: "Ogni aggiornamento viene verificato tramite la firma prima dell'installazione. I file manomessi non vengono mai applicati.",
+      f4t: "Interfaccia pensata prima di tutto per il coreano", f4d: "Pretendard è il carattere di sistema e l'inserimento e la visualizzazione del coreano sono supportati fin dall'inizio.",
+      dt: "Ottieni Sunnix", ul: "Link per il download", cp: "Copia link", cd: "Link copiato.",
+      db: "Scarica Sunnix {v}", sz: "Dimensione del file: {size}", ig: "Verifica l'integrità:", sh: "Checksum SHA-256",
+      th1: "Versione", th2: "Architettura", th3: "Formato immagine", th4: "Dimensione del file", th5: "Minimi", th6: "Consigliati",
+      sp: "Intel di 4ª generazione {cpu} o superiore<br>{ram} di RAM o più<br>UEFI obbligatorio",
+      lg: "Lingua"
+    },
+    "ar": {
+      t: "Sunnix — نظام التشغيل الذي يبدأ مع الشمس",
+      md: "Sunnix نظام تشغيل سريع وخفيف. حمّله الآن.",
+      sub: "نظام تشغيل خفيف ومتين، جاهز بمجرد شروق الشمس.",
+      cta1: "تنزيل Sunnix", cta2: "استعرض الميزات",
+      ft: "خفيف منذ اللحظة الأولى",
+      f1t: "يقلع خلال 5 ثوانٍ", f1d: "تُحمَّل الخدمات الضرورية فقط أولًا، فلا تنتظر طويلًا بين تشغيل الجهاز وظهور سطح المكتب.",
+      f2t: "ملف IMG واحد للتثبيت", f2d: "اكتب ملف IMG واحدًا بحجم {size} على محرك USB وثبّت النظام فورًا. لا حاجة إلى أي ملفات أخرى.",
+      f3t: "تحديثات موقّعة", f3d: "يُتحقَّق من توقيع كل تحديث قبل تثبيته، ولا تُطبَّق الملفات المعدَّل عليها أبدًا.",
+      f4t: "واجهة تضع الكورية أولًا", f4d: "خط النظام هو Pretendard، ويدعم النظام إدخال الكورية وعرضها منذ البداية.",
+      dt: "احصل على Sunnix", ul: "رابط التنزيل", cp: "نسخ الرابط", cd: "تم نسخ الرابط.",
+      db: "تنزيل Sunnix {v}", sz: "حجم الملف: {size}", ig: "التحقق من السلامة:", sh: "المجموع الاختباري SHA-256",
+      th1: "الإصدار", th2: "المعمارية", th3: "صيغة الصورة", th4: "حجم الملف", th5: "الحد الأدنى", th6: "الموصى به",
+      sp: "معالج Intel من الجيل الرابع {cpu} أو أحدث<br>ذاكرة {ram} أو أكثر<br>UEFI مطلوب",
+      lg: "اللغة"
+    },
+    "hi": {
+      t: "Sunnix — सूरज के साथ शुरू होने वाला OS",
+      md: "Sunnix एक तेज़ और हल्का ऑपरेटिंग सिस्टम है। अभी डाउनलोड करें।",
+      sub: "हल्का और मज़बूत ऑपरेटिंग सिस्टम, जो सूरज निकलते ही तैयार है।",
+      cta1: "Sunnix डाउनलोड करें", cta2: "सुविधाएँ देखें",
+      ft: "पहले ही पल से हल्का",
+      f1t: "5 सेकंड में बूट", f1d: "पहले केवल ज़रूरी सेवाएँ लोड होती हैं, इसलिए पावर ऑन से डेस्कटॉप तक लंबा इंतज़ार नहीं करना पड़ता।",
+      f2t: "इंस्टॉल के लिए बस एक IMG फ़ाइल", f2d: "{size} की एक IMG फ़ाइल को USB ड्राइव पर लिखें और तुरंत इंस्टॉल करें। और कुछ साथ रखने की ज़रूरत नहीं।",
+      f3t: "हस्ताक्षरित अपडेट", f3d: "हर अपडेट इंस्टॉल होने से पहले उसके हस्ताक्षर से सत्यापित किया जाता है। छेड़छाड़ की गई फ़ाइलें कभी लागू नहीं होतीं।",
+      f4t: "कोरियाई-प्रथम डिस्प्ले", f4d: "सिस्टम फ़ॉन्ट Pretendard है, और कोरियाई इनपुट व डिस्प्ले शुरू से ही समर्थित हैं।",
+      dt: "Sunnix पाएँ", ul: "डाउनलोड लिंक", cp: "लिंक कॉपी करें", cd: "लिंक कॉपी हो गया।",
+      db: "Sunnix {v} डाउनलोड करें", sz: "फ़ाइल आकार {size}", ig: "अखंडता जाँच:", sh: "SHA-256 चेकसम",
+      th1: "संस्करण", th2: "आर्किटेक्चर", th3: "इमेज फ़ॉर्मैट", th4: "फ़ाइल आकार", th5: "न्यूनतम", th6: "अनुशंसित",
+      sp: "Intel 4th जेनरेशन {cpu} या उससे ऊपर<br>{ram} या अधिक RAM<br>UEFI आवश्यक",
+      lg: "भाषा"
+    },
+    "id": {
+      t: "Sunnix — OS yang menyala bersama matahari",
+      md: "Sunnix adalah sistem operasi yang cepat dan ringan. Unduh sekarang.",
+      sub: "Sistem operasi yang ringan dan kokoh, siap begitu matahari terbit.",
+      cta1: "Unduh Sunnix", cta2: "Lihat fitur",
+      ft: "Ringan sejak detik pertama",
+      f1t: "Booting dalam 5 detik", f1d: "Hanya layanan yang diperlukan yang dimuat lebih dulu, jadi tidak perlu menunggu lama dari menyalakan perangkat hingga desktop tampil.",
+      f2t: "Cukup satu berkas IMG untuk instalasi", f2d: "Tulis satu berkas IMG {size} ke flash disk USB lalu langsung instal. Tidak ada berkas lain yang perlu disiapkan.",
+      f3t: "Pembaruan bertanda tangan", f3d: "Setiap pembaruan diverifikasi lewat tanda tangannya sebelum dipasang. Berkas yang dimanipulasi tidak akan pernah diterapkan.",
+      f4t: "Tampilan yang mengutamakan bahasa Korea", f4d: "Pretendard adalah font sistem, dan input serta tampilan bahasa Korea didukung sejak awal.",
+      dt: "Dapatkan Sunnix", ul: "Tautan unduhan", cp: "Salin tautan", cd: "Tautan disalin.",
+      db: "Unduh Sunnix {v}", sz: "Ukuran berkas {size}", ig: "Verifikasi integritas:", sh: "Checksum SHA-256",
+      th1: "Versi", th2: "Arsitektur", th3: "Format image", th4: "Ukuran berkas", th5: "Minimum", th6: "Disarankan",
+      sp: "Intel generasi ke-4 {cpu} atau lebih tinggi<br>RAM {ram} atau lebih<br>UEFI wajib",
+      lg: "Bahasa"
+    },
+    "vi": {
+      t: "Sunnix — Hệ điều hành khởi động cùng mặt trời",
+      md: "Sunnix là hệ điều hành nhanh và nhẹ. Tải xuống ngay.",
+      sub: "Hệ điều hành nhẹ và vững chắc, sẵn sàng ngay khi mặt trời lên.",
+      cta1: "Tải Sunnix", cta2: "Xem tính năng",
+      ft: "Nhẹ ngay từ giây đầu tiên",
+      f1t: "Khởi động trong 5 giây", f1d: "Chỉ các dịch vụ cần thiết được nạp trước, nên bạn không phải chờ lâu từ lúc bật máy đến khi thấy màn hình nền.",
+      f2t: "Chỉ cần một tệp IMG để cài đặt", f2d: "Ghi một tệp IMG {size} vào USB rồi cài đặt ngay. Không cần chuẩn bị thêm tệp nào khác.",
+      f3t: "Bản cập nhật có chữ ký", f3d: "Mọi bản cập nhật đều được kiểm tra chữ ký trước khi cài đặt. Tệp bị can thiệp sẽ không bao giờ được áp dụng.",
+      f4t: "Giao diện ưu tiên tiếng Hàn", f4d: "Pretendard là phông chữ hệ thống, và việc nhập cũng như hiển thị tiếng Hàn được hỗ trợ ngay từ đầu.",
+      dt: "Nhận Sunnix", ul: "Liên kết tải xuống", cp: "Sao chép liên kết", cd: "Đã sao chép liên kết.",
+      db: "Tải Sunnix {v}", sz: "Dung lượng tệp {size}", ig: "Kiểm tra tính toàn vẹn:", sh: "Mã kiểm tra SHA-256",
+      th1: "Phiên bản", th2: "Kiến trúc", th3: "Định dạng ảnh đĩa", th4: "Dung lượng tệp", th5: "Tối thiểu", th6: "Khuyến nghị",
+      sp: "Intel thế hệ 4 {cpu} trở lên<br>RAM từ {ram} trở lên<br>Bắt buộc UEFI",
+      lg: "Ngôn ngữ"
+    },
+    "th": {
+      t: "Sunnix — ระบบปฏิบัติการที่เริ่มทำงานพร้อมพระอาทิตย์",
+      md: "Sunnix เป็นระบบปฏิบัติการที่เร็วและเบา ดาวน์โหลดได้เลยตอนนี้",
+      sub: "ระบบปฏิบัติการที่เบาและแข็งแกร่ง พร้อมใช้งานทันทีที่ดวงอาทิตย์ขึ้น",
+      cta1: "ดาวน์โหลด Sunnix", cta2: "ดูฟีเจอร์",
+      ft: "เบาตั้งแต่วินาทีแรก",
+      f1t: "บูตภายใน 5 วินาที", f1d: "โหลดเฉพาะบริการที่จำเป็นก่อน จึงไม่ต้องรอนานตั้งแต่เปิดเครื่องจนถึงหน้าจอเดสก์ท็อป",
+      f2t: "ติดตั้งด้วยไฟล์ IMG เพียงไฟล์เดียว", f2d: "เขียนไฟล์ IMG ขนาด {size} ลงแฟลชไดรฟ์ USB แล้วติดตั้งได้ทันที ไม่ต้องเตรียมไฟล์อื่นเพิ่ม",
+      f3t: "อัปเดตที่ลงลายมือชื่อ", f3d: "ทุกการอัปเดตจะถูกตรวจสอบลายมือชื่อก่อนติดตั้ง ไฟล์ที่ถูกดัดแปลงจะไม่ถูกนำมาใช้เด็ดขาด",
+      f4t: "หน้าจอที่ให้ความสำคัญกับภาษาเกาหลีเป็นอันดับแรก", f4d: "ใช้ Pretendard เป็นฟอนต์ของระบบ และรองรับการพิมพ์และการแสดงผลภาษาเกาหลีตั้งแต่เริ่มต้น",
+      dt: "รับ Sunnix", ul: "ลิงก์ดาวน์โหลด", cp: "คัดลอกลิงก์", cd: "คัดลอกลิงก์แล้ว",
+      db: "ดาวน์โหลด Sunnix {v}", sz: "ขนาดไฟล์ {size}", ig: "ตรวจสอบความสมบูรณ์:", sh: "ค่าเช็กซัม SHA-256",
+      th1: "เวอร์ชัน", th2: "สถาปัตยกรรม", th3: "รูปแบบอิมเมจ", th4: "ขนาดไฟล์", th5: "ขั้นต่ำ", th6: "แนะนำ",
+      sp: "Intel เจเนอเรชัน 4 {cpu} ขึ้นไป<br>RAM {ram} ขึ้นไป<br>ต้องรองรับ UEFI",
+      lg: "ภาษา"
+    },
+    "tr": {
+      t: "Sunnix — Güneşle birlikte açılan işletim sistemi",
+      md: "Sunnix hızlı ve hafif bir işletim sistemidir. Hemen indirin.",
+      sub: "Güneş doğar doğmaz hazır olan, hafif ve sağlam bir işletim sistemi.",
+      cta1: "Sunnix'i indir", cta2: "Özellikleri gör",
+      ft: "İlk saniyeden itibaren hafif",
+      f1t: "5 saniyede açılır", f1d: "Önce yalnızca gerekli hizmetler yüklenir; böylece güç düğmesine bastıktan sonra masaüstünü görmek için uzun beklemezsiniz.",
+      f2t: "Kurulum için tek bir IMG dosyası", f2d: "{size} boyutundaki tek bir IMG dosyasını USB belleğe yazın ve hemen kurun. Yanınızda başka dosya taşımanıza gerek yok.",
+      f3t: "İmzalı güncellemeler", f3d: "Her güncelleme, kurulmadan önce imzası doğrulanır. Üzerinde oynanmış dosyalar asla uygulanmaz.",
+      f4t: "Önce Korece düşünülmüş ekran", f4d: "Sistem yazı tipi Pretendard'dır ve Korece giriş ile görüntüleme en baştan desteklenir.",
+      dt: "Sunnix'i edinin", ul: "İndirme bağlantısı", cp: "Bağlantıyı kopyala", cd: "Bağlantı kopyalandı.",
+      db: "Sunnix {v} indir", sz: "Dosya boyutu: {size}", ig: "Bütünlük doğrulama:", sh: "SHA-256 sağlama toplamı",
+      th1: "Sürüm", th2: "Mimari", th3: "İmaj biçimi", th4: "Dosya boyutu", th5: "Minimum", th6: "Önerilen",
+      sp: "Intel 4. nesil {cpu} veya üzeri<br>{ram} veya daha fazla RAM<br>UEFI zorunlu",
+      lg: "Dil"
+    }
+  };
+
+  /* 오른쪽 위 언어 목록 (표시 이름은 각 언어 자신의 표기) */
+  const LANGS = [
+    ["en", "English"], ["ko", "한국어"], ["ko-KP", "조선어"], ["ja", "日本語"],
+    ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["es", "Español"], ["fr", "Français"],
+    ["de", "Deutsch"], ["pt", "Português"], ["ru", "Русский"], ["it", "Italiano"],
+    ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["vi", "Tiếng Việt"],
+    ["th", "ไทย"], ["tr", "Türkçe"]
+  ];
+  const RTL = new Set(["ar"]);
+
+  /* IP 국가 코드 → 언어. 목록에 없는 나라는 영어 */
+  const COUNTRY_BY_LANG = {
+    "ko": ["KR"],
+    "ko-KP": ["KP"],
+    "ja": ["JP"],
+    "zh-CN": ["CN", "SG"],
+    "zh-TW": ["TW", "HK", "MO"],
+    "en": ["US", "GB", "CA", "AU", "NZ", "IE"],
+    "es": ["ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR"],
+    "fr": ["FR", "BE", "LU", "MC", "SN", "CI", "CM", "CD", "MG", "ML", "BF", "NE", "TG", "BJ", "GA", "HT"],
+    "de": ["DE", "AT", "CH", "LI"],
+    "pt": ["PT", "BR", "AO", "MZ"],
+    "ru": ["RU", "BY", "KZ", "KG"],
+    "it": ["IT", "SM", "VA"],
+    "ar": ["SA", "AE", "EG", "IQ", "JO", "KW", "LB", "LY", "MA", "DZ", "TN", "OM", "QA", "BH", "YE", "SY", "SD", "PS"],
+    "hi": ["IN"],
+    "id": ["ID"],
+    "vi": ["VN"],
+    "th": ["TH"],
+    "tr": ["TR"]
+  };
+  const LANG_BY_COUNTRY = {};
+  Object.keys(COUNTRY_BY_LANG).forEach((l) => COUNTRY_BY_LANG[l].forEach((c) => { LANG_BY_COUNTRY[c] = l; }));
+  const langForCountry = (cc) => LANG_BY_COUNTRY[cc] || "en";
+
+  /* ---------- 저장소 (막혀 있어도 동작) ---------- */
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ---------- 언어 적용 ---------- */
+  const langSel = $("langSel");
+  LANGS.forEach(([code, name]) => {
+    const o = document.createElement("option");
+    o.value = code; o.textContent = name;
+    langSel.appendChild(o);
+  });
+
+  if (document.fonts && document.fonts.load) {      // 목록의 태국어·힌디어·아랍어 글자를 미리 준비
+    [["Noto Sans Thai", "ไทย"], ["Noto Sans Devanagari", "हिन्दी"], ["Noto Sans Arabic", "العربية"]]
+      .forEach(([f, t]) => document.fonts.load('600 14px "' + f + '"', t).catch(() => {}));
+  }
+
+  let current = "en";
+  let manual = false;
+
+  function fmt(s, extra) {
+    return s.replace(/\{(\w+)\}/g, (m, k) => {
+      if (k === "v") return CONFIG.version;
+      if (k === "size") return CONFIG.size;
+      return extra && extra[k] != null ? extra[k] : m;
+    });
+  }
+
+  function applyLang(code) {
+    if (!I18N[code]) code = "en";
+    const d = I18N[code], en = I18N.en;
+    current = code;
+    const root = document.documentElement;
+    root.lang = code;
+    root.dir = RTL.has(code) ? "rtl" : "ltr";
+    document.title = fmt(d.t);
+    $("metaDesc").setAttribute("content", fmt(d.md));
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const raw = d[el.dataset.i18n] != null ? d[el.dataset.i18n] : en[el.dataset.i18n];
+      const s = fmt(raw, { cpu: el.dataset.cpu, ram: el.dataset.ram });
+      if (el.hasAttribute("data-html")) el.innerHTML = s; else el.textContent = s;
+    });
+    langSel.value = code;
+    langSel.setAttribute("aria-label", d.lg);
+    $("copyStatus").textContent = "";
+  }
+
+  langSel.addEventListener("change", () => {
+    manual = true;
+    store.set("sunnix.lang", langSel.value);
+    applyLang(langSel.value);
+  });
+
+  /* ---------- IP 위치로 국가 확인 (여러 서비스에 동시에 물어 가장 빠른 답 사용) ---------- */
+  function lookup(url, pick) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 3500);
+    return fetch(url, { signal: ctl.signal, cache: "no-store" })
+      .then((r) => { if (!r.ok) throw new Error("http"); return pick(r); })
+      .then((cc) => {
+        cc = String(cc || "").trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(cc)) throw new Error("bad");
+        return cc;
+      })
+      .finally(() => clearTimeout(timer));
+  }
+  function firstOk(list) {
+    return new Promise((resolve, reject) => {
+      let left = list.length;
+      list.forEach((p) => p.then(resolve, () => { if (--left === 0) reject(new Error("all failed")); }));
+    });
+  }
+  function detectCountry() {
+    return firstOk([
+      lookup("https://api.country.is/", (r) => r.json().then((j) => j.country)),
+      lookup("https://get.geojs.io/v1/ip/country.json", (r) => r.json().then((j) => j.country)),
+      lookup("https://ipapi.co/country/", (r) => r.text())
+    ]);
+  }
+
+  /* IP 확인이 실패했을 때만 쓰는 대체 수단: 브라우저 언어 */
+  function browserLang() {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (const raw of list) {
+      if (!raw) continue;
+      const l = raw.toLowerCase();
+      if (l.indexOf("zh") === 0) return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN";
+      const base = l.split("-")[0];
+      if (I18N[base]) return base;
+    }
+    return "en";
+  }
+
+  /* 우선순위: 직접 고른 언어 > IP 위치 > (실패 시) 브라우저 언어 > 영어 */
+  const saved = store.get("sunnix.lang");
+  if (saved && I18N[saved]) {
+    manual = true;
+    applyLang(saved);
+  } else {
+    const cached = store.get("sunnix.country");           // 지난 방문에서 알아낸 국가: 깜빡임 없이 바로 적용
+    applyLang(cached ? langForCountry(cached) : "en");
+    detectCountry().then((cc) => {
+      store.set("sunnix.country", cc);
+      if (!manual) applyLang(langForCountry(cc));
+    }).catch(() => {
+      if (!manual && !cached) applyLang(browserLang());
+    });
+  }
+
+  /* ---------- 다운로드 주소 만들기 ---------- */
+  $("specVer").textContent = CONFIG.version;
+  $("specSize").textContent = CONFIG.size;
+
+  function buildUrl() {
+    const v = CONFIG.version;
+    const base = CONFIG.baseUrl.replace(/\/+$/, "");
+    return `${base}/sunnix_${v}.${CONFIG.format}`;
+  }
+  const url = buildUrl();
+  $("dlUrl").value = url;
+  $("dlBtn").href = url;
+  $("dlBtn").setAttribute("download", url.split("/").pop());
+  $("shaLink").href = url + ".sha256";
+
+  $("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("dlUrl").value);
+    } catch (e) {
+      $("dlUrl").select();
+      document.execCommand("copy");
+    }
+    $("copyStatus").textContent = (I18N[current] || I18N.en).cd;
+  });
+
+  /* ---------- 컴퓨터 시간에 따라 움직이는 해 ---------- */
+  const SKY = [
+    [0, "#0B1B33"], [5, "#1D2F5A"], [6.5, "#E9946A"], [9, "#8CC4F0"],
+    [15, "#7DBBF0"], [17.5, "#8CC4F0"], [19, "#E0875E"], [20.5, "#1D2F5A"], [24, "#0B1B33"]
+  ];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function skyColor(h) {
+    for (let i = 0; i < SKY.length - 1; i++) {
+      const [t0, c0] = SKY[i], [t1, c1] = SKY[i + 1];
+      if (h >= t0 && h <= t1) {
+        const k = (h - t0) / (t1 - t0), a = hex(c0), b = hex(c1);
+        return "rgb(" + a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(",") + ")";
+      }
+    }
+    return SKY[0][1];
+  }
+
+  const sky = $("sky"), sun = $("sun");
+
+  function render(h) {
+    const skyH = sky.clientHeight;
+    const size = Math.max(120, Math.min(240, sky.clientWidth * 0.22));
+    const arc = skyH - size * 0.5 - 40;
+    const p = Math.max(-0.35, Math.min(1.35, (h - 6) / 12));
+    sun.style.width = sun.style.height = size + "px";
+    sun.style.left = (10 + 80 * p) + "%";
+    sun.style.bottom = (Math.sin(Math.PI * p) * arc - size * 0.5) + "px";
+    sky.style.background = skyColor(h);
+  }
+
+  function nowHour() {
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+  }
+  function tick() { render(nowHour()); }
+  tick();
+  setInterval(tick, 20000);                 // 컴퓨터 시간 기준으로 20초마다 자동 갱신
+  window.addEventListener("resize", tick);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+</script>
+</body>
+</html>
